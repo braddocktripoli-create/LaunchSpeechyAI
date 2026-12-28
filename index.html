@@ -1776,7 +1776,13 @@ function normalizeAmplitude(data, targetPeak = 0.89) {
 
 function trimSilence(data, topDb = 60) {
   const frameLen = 2048, hopLen = 512;
-  const threshold = Math.max(...data.map(Math.abs)) * Math.pow(10, -topDb/20);
+  let peak = 0;
+
+for (let i = 0; i < data.length; i++) {
+    peak = Math.max(peak, Math.abs(data[i]));
+}
+
+const threshold = peak * Math.pow(10, -topDb / 20);
   let start = 0, end = data.length;
   for (let i = 0; i < data.length - frameLen; i += hopLen) {
     const rms = Math.sqrt(data.slice(i, i+frameLen).reduce((s,v)=>s+v*v,0)/frameLen);
